@@ -45,13 +45,35 @@ export const TRANSFORM_ORIGINS: Record<Placement, string> = {
   'left-end': 'bottom right',
 };
 
-/** Write a CSS `anchor-name` onto an element (detached anchors and targets). */
+const anchorNames = (el: HTMLElement): string[] =>
+  el.style
+    .getPropertyValue('anchor-name')
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name && name !== 'none');
+
+/**
+ * Add a CSS `anchor-name` to an element (detached anchors and targets).
+ *
+ * Added to the list rather than written over it: one element is routinely the
+ * anchor of two things at once — a dropdown's trigger that also carries a
+ * tooltip — and `anchor-name` takes a comma-separated list for exactly that.
+ * Overwriting would silently detach whichever panel named the element first.
+ */
 export function setAnchorName(el: HTMLElement, name: string): void {
-  el.style.setProperty('anchor-name', name);
+  const names = anchorNames(el);
+  if (names.includes(name)) return;
+  el.style.setProperty('anchor-name', [...names, name].join(', '));
 }
 
-export function clearAnchorName(el: HTMLElement): void {
-  el.style.removeProperty('anchor-name');
+/**
+ * Remove `name` from an element's `anchor-name` list, leaving the names other
+ * panels put there. Without a name, removes them all.
+ */
+export function clearAnchorName(el: HTMLElement, name?: string): void {
+  const names = name === undefined ? [] : anchorNames(el).filter((other) => other !== name);
+  if (names.length) el.style.setProperty('anchor-name', names.join(', '));
+  else el.style.removeProperty('anchor-name');
 }
 
 /**
@@ -60,9 +82,7 @@ export function clearAnchorName(el: HTMLElement): void {
  * `''` and null-ish mean "unset" (falsy guard: an empty string is the only
  * typeable empty for a string-typed input).
  */
-export function resolveElement(
-  ref: HTMLElement | string | null | undefined
-): HTMLElement | null {
+export function resolveElement(ref: HTMLElement | string | null | undefined): HTMLElement | null {
   if (!ref) return null;
   return typeof ref === 'string' ? document.getElementById(ref) : ref;
 }

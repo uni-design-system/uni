@@ -169,7 +169,7 @@ export class UniCalloutComponent extends BaseComponent<UniCalloutOptions> {
       this.detachKeydown?.();
       if (this.pendingTeardown) clearTimeout(this.pendingTeardown);
       const target = untracked(this.activeTarget);
-      if (target) clearAnchorName(target);
+      if (target) clearAnchorName(target, this.anchorName);
       for (const ref of [this.panelRef, this.scrimRef]) {
         try {
           ref().nativeElement.hidePopover();
@@ -192,7 +192,7 @@ export class UniCalloutComponent extends BaseComponent<UniCalloutOptions> {
     }
     const target = resolveElement(this.target());
     const stale = this.activeTarget();
-    if (stale && stale !== target) clearAnchorName(stale); // a close was mid-fade
+    if (stale && stale !== target) clearAnchorName(stale, this.anchorName); // a close was mid-fade
     this.activeTarget.set(target);
     this.scrimContent.set(true);
     this.prevFocus = document.activeElement as HTMLElement | null;
@@ -245,7 +245,7 @@ export class UniCalloutComponent extends BaseComponent<UniCalloutOptions> {
     // spotlight pieces rendered until it finishes, or everything jumps.
     this.pendingTeardown = setTimeout(() => {
       this.pendingTeardown = null;
-      if (target) clearAnchorName(target);
+      if (target) clearAnchorName(target, this.anchorName);
       this.activeTarget.set(null);
       this.scrimContent.set(false);
     }, this.motion().duration);
@@ -263,7 +263,7 @@ export class UniCalloutComponent extends BaseComponent<UniCalloutOptions> {
   /** Move an open callout to a new target without a close/open round trip. */
   private retarget(target: HTMLElement | null) {
     const prev = this.activeTarget();
-    if (prev && prev !== target) clearAnchorName(prev);
+    if (prev && prev !== target) clearAnchorName(prev, this.anchorName);
     target?.scrollIntoView?.({ block: 'center', behavior: 'instant' });
     if (target) setAnchorName(target, this.anchorName);
     this.activeTarget.set(target);

@@ -82,7 +82,7 @@ choose and wrap, Home/End, disabled skipped, Left/Right mirrored in RTL.
 | `symbol` on the option | `symbolName` | The name alert, snackbar, menu item and tag already use |
 | Icon-only options | `labelHidden` on an option that has a `symbolName` | `label` stays required by the type, so the accessible name cannot be forgotten |
 | `padding` theme option | `inset` (track edge to thumb) and `padding` (either side of a label) | Two different distances; `padding` defaults to the size block's value |
-| Tooltip on truncated labels | `uni-tooltip` around every option, enabled only while the label is cut (and always for a symbol-only option) | Reaches keyboard users, which `title` does not; needed a new `disabled` input on the tooltip so the wrapper can stay in place |
+| Tooltip on truncated labels | `[uni-tooltip]` on every option, enabled only while the label is cut (and always for a symbol-only option), with `tooltipRole="none"` | Reaches keyboard users, which `title` does not, and the option already says the words so nothing is read twice |
 | Heights line up with input and text button | `sm` 22 and `md` 26 match the button; `lg` 32 matches the input | The button's `lg` is 36 and the input is 32, so one size cannot match both |
 | `thumbColor` | Theme option only; `variant` is not read | A default `variant` of `primary` would make the theme option inert, as it once did on the toggle |
 | Not requested | `thumbShadow`, `hoverMotion`, `labelTextRole`, `labelTextColor`, `labelGap` | A `surface` thumb with a shadow is a common look; the rest follow radio and toggle |

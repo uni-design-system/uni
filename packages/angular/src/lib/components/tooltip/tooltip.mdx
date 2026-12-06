@@ -1,53 +1,67 @@
 import * as Stories from './tooltip.stories';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 import { StoryUsage } from '../../../stories/blocks/StoryUsage';
+import { StoryExample } from '../../../stories/blocks/StoryExample';
 import { ThemeOptions } from '../../../stories/blocks/ThemeOptionsBlock';
 
 <Meta of={Stories} name="Tooltip" />
 <Title />
 
-`import { UniTooltipComponent } from '@uni-design-system/uni-angular';`
+`import { UniTooltipDirective } from '@uni-design-system/uni-angular';`
 
 ## Overview
 
-A tooltip is a brief, informative message that appears when a user interacts with an element.
-If using a tooltip within a body of text, set the `inlineText` option to `true`.
+A tooltip is a brief message shown beside an element on hover and on keyboard
+focus. Put the `uni-tooltip` attribute on the element itself, with the text as
+its value: `<button uni-tooltip="Saves without publishing">`. Because it is an
+attribute, the element stays exactly where it is in the layout and in the DOM,
+and nothing is added to the page until the tooltip is first shown.
 
-Wrapping an interactive control (a button, a link) is supported: activating
-the control hides the bubble and keeps it hidden until the pointer leaves and
-returns, so a label that changes with the control's state ("Expand" →
-"Collapse") never blinks back mid-interaction. Tapping a non-interactive
-tooltip (inline text) still toggles the bubble.
-
-For a tooltip that applies only some of the time, such as the full text of a
-label while that label is truncated, keep the wrapper and bind `disabled`.
-Adding and removing the wrapper instead recreates the control inside it, which
-drops its focus.
+Use it for a hint that adds to what the control already says. Activating the
+control hides the bubble and keeps it hidden until the pointer leaves and
+returns, so a label that changes with the control's state never blinks back
+mid-interaction. Its color, shape, type and fade resolve from the `tooltip`
+theme options.
 
 ## Usage
 
-<StoryUsage
-  of={Stories.Primary}
-  exclude={[
-    'showClassName',
-    'arrowClassName',
-    'tooltipClassName',
-    'spanClassName',
-    'createArrow',
-    'createTooltip',
-    'setPosition',
-    'arrow',
-    'tooltip',
-    'spanClassName',
-    'mouseleave',
-    'mouseenter',
-    'destroyTooltip',
-    'mouseHoveringSubject',
-    'tooltipFadeIn',
-    'tooltipFadeOut',
-    'initializeTooltip',
-  ]}
-/>
+<StoryUsage of={Stories.Primary} />
+
+## In a layout
+
+<StoryExample of={Stories.InALayout} />
+
+## In running text
+
+<StoryExample of={Stories.InlineText} />
+
+## What the text is to the control
+
+`tooltipRole` says how assistive technology should treat the text. The default,
+`description`, is right for a hint. Use `label` when the tooltip is the only
+name the control has, and `none` when the control already says the same words,
+such as a truncated label shown in full, where a description would be read
+twice.
+
+<StoryExample of={Stories.Roles} />
+
+## A tooltip that applies only some of the time
+
+Bind `tooltipDisabled` instead of adding and removing the attribute. While it is
+set nothing shows, and the element is neither described nor named by the
+tooltip.
+
+## The wrapper form
+
+`<uni-tooltip label="…">…</uni-tooltip>` is deprecated and will be removed in
+the next major version. It still works and behaves the same. To move to the
+attribute, put `uni-tooltip` on the wrapped element and rename the inputs:
+
+- `label` becomes the value of `uni-tooltip`
+- `placement` becomes `tooltipPlacement`
+- `hoverDelay` becomes `tooltipDelay`
+- `disabled` becomes `tooltipDisabled`
+- `inlineText` becomes `tooltipInline`
 
 ## Theme options
 
@@ -55,6 +69,20 @@ drops its focus.
 
 ## Accessibility
 
-- `role="tooltip"` linked to the trigger via `aria-describedby`; the bubble is always in the DOM, and the link is removed while `disabled`.
-- Shows on keyboard focus, hides on blur and Escape; stays open while hovered (WCAG 1.4.13).
-- Non-focusable triggers get `tabindex="0"` so keyboard users can reach the tooltip.
+- By default the text is the element's description, through `aria-describedby`. It is in place before the bubble is ever shown.
+- `tooltipRole="label"` makes the text the element's accessible name; `tooltipRole="none"` adds nothing.
+- Shows on keyboard focus, hides on blur and Escape, and stays open while the bubble itself is hovered (WCAG 1.4.13).
+- An element with nothing focusable in it gets `tabindex="0"`, so keyboard users can reach the tooltip.
+- While `tooltipDisabled`, the description or name it added is removed.
+
+## Do
+
+- Put the attribute on the control itself
+- Use `tooltipRole="label"` on an icon-only button that has no other name
+- Keep the text to a short phrase
+
+## Don't
+
+- Put anything a user must read or act on in a tooltip
+- Repeat the control's visible text as a description: use `tooltipRole="none"`
+- Wrap a control in `<uni-tooltip>` in new code

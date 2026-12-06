@@ -1,4 +1,5 @@
 export * from './a11y/a11y';
+export * from './a11y/describer';
 export * from './datetime/datetime.model';
 export * from './datetime/datetime.helper';
 export * from './number/number.model';

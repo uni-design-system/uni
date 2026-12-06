@@ -172,7 +172,7 @@ export class UniPopoverComponent extends BaseComponent<UniPopoverOptions> {
 
     this.destroyRef.onDestroy(() => {
       this.detachEscape?.();
-      if (this.anchoredEl) clearAnchorName(this.anchoredEl);
+      if (this.anchoredEl) clearAnchorName(this.anchoredEl, this.anchorName);
       try {
         this.panelRef().nativeElement.hidePopover();
       } catch {
@@ -213,7 +213,7 @@ export class UniPopoverComponent extends BaseComponent<UniPopoverOptions> {
   private applyAnchor() {
     const el = resolveElement(this.anchor()) ?? this.triggerRef().nativeElement;
     if (this.anchoredEl === el) return;
-    if (this.anchoredEl) clearAnchorName(this.anchoredEl);
+    if (this.anchoredEl) clearAnchorName(this.anchoredEl, this.anchorName);
     setAnchorName(el, this.anchorName);
     this.anchoredEl = el;
   }

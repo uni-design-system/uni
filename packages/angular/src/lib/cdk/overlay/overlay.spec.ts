@@ -30,6 +30,21 @@ describe('anchor names', () => {
     clearAnchorName(el);
     expect(el.style.getPropertyValue('anchor-name')).toBe('');
   });
+
+  it('lets two panels anchor to one element without detaching each other', () => {
+    const el = document.createElement('div');
+    setAnchorName(el, '--dropdown');
+    setAnchorName(el, '--tooltip');
+    setAnchorName(el, '--tooltip');
+    expect(el.style.getPropertyValue('anchor-name')).toBe('--dropdown, --tooltip');
+
+    clearAnchorName(el, '--dropdown');
+    expect(el.style.getPropertyValue('anchor-name')).toBe('--tooltip');
+    clearAnchorName(el, '--missing');
+    expect(el.style.getPropertyValue('anchor-name')).toBe('--tooltip');
+    clearAnchorName(el, '--tooltip');
+    expect(el.style.getPropertyValue('anchor-name')).toBe('');
+  });
 });
 
 describe('resolveElement', () => {
@@ -62,17 +77,27 @@ describe('isToggleOpen', () => {
 
 describe('discreteOverlayTransition', () => {
   it('derives the transition properties from the hidden keys plus display/overlay', () => {
-    const block = discreteOverlayTransition(250, { opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' });
+    const block = discreteOverlayTransition(
+      250,
+      { opacity: 0, translate: '0 6px' },
+      { opacity: 1, translate: '0 0' }
+    );
     expect(block['transitionProperty']).toBe('opacity, translate, display, overlay');
     expect(block['transitionDuration']).toBe('250ms');
     expect(block['transitionBehavior']).toBe('allow-discrete');
     expect(block['opacity']).toBe(0);
     expect(block['&:popover-open']).toEqual({ opacity: 1, translate: '0 0' });
-    expect(block['@starting-style']).toEqual({ '&:popover-open': { opacity: 0, translate: '0 6px' } });
+    expect(block['@starting-style']).toEqual({
+      '&:popover-open': { opacity: 0, translate: '0 6px' },
+    });
   });
 
   it('kebab-cases camelCase style keys in the property list', () => {
-    const block = discreteOverlayTransition(100, { transformOrigin: 'top' }, { transformOrigin: 'top' });
+    const block = discreteOverlayTransition(
+      100,
+      { transformOrigin: 'top' },
+      { transformOrigin: 'top' }
+    );
     expect(block['transitionProperty']).toBe('transform-origin, display, overlay');
   });
 

@@ -1295,7 +1295,17 @@ Inheritance (inputs listed once, available on all subclasses):
   - `label: string` (required)
   - `placement: Placement` = 'top'
   - `inlineText: boolean` = false
-  - `disabled: boolean` = false — Turn the tooltip off without unwrapping its content: nothing shows, and the wrapped control is no longer described by the bubble. For a tooltip that only applies some of the time, such as the full text of a label while that label is truncated. Removing the wrapper instead would destroy and recreate the control inside it, dropping its focus.
+  - `disabled: boolean` = false — Turn the tooltip off without unwrapping its content: nothing shows, and the wrapped control is no longer described by it.
+
+## UniTooltipDirective
+- selector: `[uni-tooltip]`
+- inputs:
+  - `label: string` (required) (bind as `uni-tooltip`) — The text, via the selector attribute: `uni-tooltip="Save draft"`.
+  - `tooltipPlacement: Placement` = 'top' — Side of the element the bubble opens on; flips at the viewport's edge.
+  - `tooltipDelay: number` = 500 — Milliseconds the pointer must rest before the bubble shows. Keyboard focus shows it at once.
+  - `tooltipDisabled: boolean` = false — Turn the tooltip off without removing the attribute: nothing shows, and the element is no longer described or named by it. For a tooltip that applies only some of the time, such as the full text of a truncated label.
+  - `tooltipRole: UniTooltipRole` = 'description' — What the text is to the element for assistive technology: its `description` (default), its `label`, or `none` when the element already says the same words.
+  - `tooltipInline: boolean` = false — Mark a phrase in running text as having a tooltip, with a dotted underline.
 
 ## UniTourComponent
 - selector: `uni-tour`

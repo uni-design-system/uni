@@ -4,7 +4,11 @@ import { FormField, form, required } from '@angular/forms/signals';
 import { createTheme, LightTheme, type Motions } from '@uni-design-system/uni-core';
 import { emittedRuleFor } from '../../../testing/emitted-css';
 import { UNI_THEMES } from '../../theming/theme.token';
+import { UniTooltipDirective } from '../tooltip/tooltip.directive';
 import { UniSegmentedControlComponent } from './segmented-control.component';
+
+/** Angular's dev-mode debugging global: the directives on an element. */
+declare const ng: { getDirectives(element: Element): object[] };
 import type { UniSegmentedControlOption } from './segmented-control.model';
 
 type Fit = 'photo' | 'paper' | 'fade' | 'tile';
@@ -45,10 +49,20 @@ const radios = (fixture: ComponentFixture<unknown>): HTMLButtonElement[] =>
 const thumb = (fixture: ComponentFixture<unknown>): HTMLElement | null =>
   root(fixture).querySelector('.thumb');
 
-/** The text of the tooltip describing an option, or null when it has none switched on. */
+/**
+ * The text an option shows in its tooltip, or null when it would show none.
+ * The tooltip is visual only here (the option already says the words), so
+ * there is no ARIA link to follow: ask the directive to show and look for
+ * its bubble.
+ */
 const tipFor = (radio: HTMLElement): string | null => {
-  const id = radio.getAttribute('aria-describedby');
-  return id ? (document.getElementById(id)?.firstChild?.textContent ?? null) : null;
+  const tooltip = ng.getDirectives(radio).find((d) => d instanceof UniTooltipDirective);
+  if (!(tooltip instanceof UniTooltipDirective)) return null;
+  tooltip.showTooltip();
+  const bubble = document.getElementById(tooltip.tooltipId);
+  const text = bubble?.getAttribute('fade') === 'in' ? bubble.textContent : null;
+  tooltip.hideTooltip();
+  return text;
 };
 
 /** Render, let the after-render measurement run, and render what it found. */
@@ -87,14 +101,8 @@ describe('UniSegmentedControlComponent', () => {
       expect(label?.textContent?.trim()).toBe('Background');
     });
 
-    it('keeps every radio owned by the group through its tooltip wrapper', () => {
-      // The wrapper is a plain element with no role, so ownership passes through.
-      for (const radio of radios(fixture)) {
-        expect(radio.parentElement?.tagName).toBe('UNI-TOOLTIP');
-        expect(radio.parentElement?.hasAttribute('role')).toBe(false);
-        expect(radio.parentElement?.hasAttribute('tabindex')).toBe(false);
-        expect(radio.closest('[role="radiogroup"]')).toBe(group(fixture));
-      }
+    it('keeps every radio a direct child of the group', () => {
+      for (const radio of radios(fixture)) expect(radio.parentElement).toBe(group(fixture));
     });
 
     it('renders one radio per option, with the chosen one checked', () => {
@@ -247,6 +255,9 @@ describe('UniSegmentedControlComponent', () => {
       // Its label is the tooltip; an option that shows its label has none.
       expect(tipFor(items)).toBe('Items');
       expect(tipFor(pages)).toBeNull();
+      // Visual only: the option's own text is already its name.
+      expect(items.hasAttribute('aria-describedby')).toBe(false);
+      expect(items.hasAttribute('aria-label')).toBe(false);
     });
   });
 

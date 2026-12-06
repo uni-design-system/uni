@@ -369,18 +369,28 @@ export function trackPlacement(
   report: (placement: Placement) => void
 ): () => void {
   let frame = 0;
-  const measure = () => {
-    frame = 0;
+  const read = () =>
     report(
       resolvedPlacement(requested, panel.getBoundingClientRect(), anchor.getBoundingClientRect())
     );
+  // Read on this frame and again on the next. The browser can apply a
+  // fallback a frame after the scroll that called for it, and nothing fires
+  // when it does: a single read then reports the side the panel just left,
+  // and the arrow stays there until the next scroll.
+  const measure = () => {
+    read();
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      read();
+    });
   };
   // One measurement per frame however many scroll events land in it.
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(measure);
   };
 
-  measure();
+  read();
+  schedule();
   window.addEventListener('scroll', schedule, { capture: true, passive: true });
   window.addEventListener('resize', schedule);
   const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);

@@ -9,8 +9,20 @@ import { UniTooltipComponent } from './tooltip.component';
 })
 class InteractiveHost {}
 
+/**
+ * The wrapper is deprecated in favor of `[uni-tooltip]` and runs on the same
+ * controller, whose behavior `tooltip.directive.spec.ts` covers. These guard
+ * what is the wrapper's own: its inputs, and that existing markup keeps working.
+ */
 describe('UniTooltipComponent', () => {
   let fixture: ComponentFixture<UniTooltipComponent>;
+
+  const tip = () => document.getElementById(fixture.componentInstance.tooltipId);
+  const described = (target: Element) =>
+    (target.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .filter(Boolean)
+      .map((id) => document.getElementById(id)?.textContent);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -19,102 +31,74 @@ describe('UniTooltipComponent', () => {
 
     fixture = TestBed.createComponent(UniTooltipComponent);
     fixture.componentRef.setInput('label', 'More info');
+    document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
-  });
-
-  it('creates', () => {
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
-  it('renders the bubble declaratively as a popover with tooltip semantics', () => {
-    const tip = (fixture.nativeElement as HTMLElement).querySelector('[role="tooltip"]')!;
-    expect(tip).not.toBeNull();
-    expect(tip.getAttribute('popover')).toBe('manual');
-    expect(tip.id).toBe(fixture.componentInstance.tooltipId);
-    expect(tip.textContent).toContain('More info');
-  });
-
-  it('describes the host via aria-describedby once rendered', async () => {
     await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    fixture.nativeElement.remove();
+  });
+
+  it('describes the host once rendered, and makes it reachable by keyboard', () => {
     const host: HTMLElement = fixture.nativeElement;
-    expect(host.getAttribute('aria-describedby')).toBe(fixture.componentInstance.tooltipId);
+    expect(described(host)).toEqual(['More info']);
     // No focusable content projected: host joins the tab order
     expect(host.getAttribute('tabindex')).toBe('0');
   });
 
+  it('shows the bubble as a popover with tooltip semantics', () => {
+    expect(tip()).toBeNull();
+    fixture.componentInstance.showTooltip();
+    expect(tip()?.getAttribute('popover')).toBe('manual');
+    expect(tip()?.getAttribute('role')).toBe('tooltip');
+    expect(tip()?.textContent).toBe('More info');
+  });
+
   it('shows nothing and describes nothing while disabled, and resumes when enabled', async () => {
     const host: HTMLElement = fixture.nativeElement;
-    const tip = host.querySelector('[role="tooltip"]')!;
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
     await fixture.whenStable();
     expect(host.hasAttribute('aria-describedby')).toBe(false);
     host.click();
-    expect(tip.hasAttribute('fade')).toBe(false);
+    expect(tip()).toBeNull();
 
     fixture.componentRef.setInput('disabled', false);
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(host.getAttribute('aria-describedby')).toBe(fixture.componentInstance.tooltipId);
+    expect(described(host)).toEqual(['More info']);
     host.click();
-    expect(tip.getAttribute('fade')).toBe('in');
+    expect(tip()?.getAttribute('fade')).toBe('in');
   });
 
-  it('closes an open bubble when it is disabled', async () => {
-    await fixture.whenStable();
+  it('keeps tap-to-toggle on a non-interactive host', () => {
     const host: HTMLElement = fixture.nativeElement;
-    const tip = host.querySelector('[role="tooltip"]')!;
     host.click();
-    expect(tip.getAttribute('fade')).toBe('in');
-    fixture.componentRef.setInput('disabled', true);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(tip.getAttribute('fade')).toBe('out');
+    expect(tip()?.getAttribute('fade')).toBe('in');
+    host.click();
+    expect(tip()?.getAttribute('fade')).toBe('out');
   });
 
-  it('keeps tap-to-toggle on a non-interactive host', async () => {
-    await fixture.whenStable();
-    const host: HTMLElement = fixture.nativeElement;
-    const tip = host.querySelector('[role="tooltip"]')!;
-    host.click();
-    expect(tip.getAttribute('fade')).toBe('in');
-    host.click();
-    expect(tip.getAttribute('fade')).toBe('out');
-  });
-
-  it('suppresses after activating a wrapped control, re-arming when the pointer leaves', async () => {
+  it('describes a wrapped control, and hides instead of toggling when it is activated', async () => {
     const hostFixture = TestBed.createComponent(InteractiveHost);
+    document.body.appendChild(hostFixture.nativeElement);
     hostFixture.detectChanges();
+    await hostFixture.whenStable();
     const tooltip: UniTooltipComponent = hostFixture.debugElement.query(
       (node) => node.componentInstance instanceof UniTooltipComponent
     ).componentInstance;
-    const el: HTMLElement = hostFixture.nativeElement;
-    const tip = el.querySelector('[role="tooltip"]')!;
+    const button = (hostFixture.nativeElement as HTMLElement).querySelector('button')!;
+    expect(described(button)).toEqual(['Expand']);
 
     tooltip.showTooltip();
-    expect(tip.getAttribute('fade')).toBe('in');
+    const bubble = document.getElementById(tooltip.tooltipId)!;
+    expect(bubble.getAttribute('fade')).toBe('in');
+    button.click();
+    expect(bubble.getAttribute('fade')).toBe('out');
 
-    // Activating the button hides the bubble instead of toggling it.
-    el.querySelector('button')!.click();
-    expect(tip.getAttribute('fade')).toBe('out');
-
-    // Complete the fade-out (jsdom fires no real animation events).
-    tip.dispatchEvent(
-      Object.assign(new Event('animationend'), {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        animationName: (tooltip as any).tooltipFadeOut,
-      })
-    );
-
-    // The pointer never left: the hover machinery must not re-show.
-    tooltip.isMouseInside.set(true);
-    await hostFixture.whenStable();
-    expect(tip.getAttribute('fade')).toBe('out');
-
-    // Leaving re-arms; the next hover shows again.
-    tooltip.mouseleave();
-    tooltip.isMouseInside.set(true);
-    await hostFixture.whenStable();
-    expect(tip.getAttribute('fade')).toBe('in');
+    hostFixture.destroy();
+    hostFixture.nativeElement.remove();
   });
 });

@@ -123,16 +123,29 @@ what consumers must supply themselves.
 - The loading overlay is a `role="status"` region and the table is
   `aria-busy` while loading.
 
-### Tooltip
-- Shows on keyboard focus (immediately) and on hover (after `hoverDelay`);
-  hides on blur, pointer-out, or `Escape` (WCAG 1.4.13).
-- The bubble is a declarative `role="tooltip"` popover in the native top
-  layer, linked via `aria-describedby` to the focusable trigger. If the
-  projected content isn't focusable, the host becomes keyboard-reachable
-  (`tabindex="0"`).
-- `disabled` shows nothing and removes the `aria-describedby` link, so a
-  control is never described by a bubble that cannot appear.
-- Never put essential controls inside a tooltip label.
+### Tooltip (`[uni-tooltip]`)
+- Shows on keyboard focus (immediately) and on hover (after `tooltipDelay`);
+  hides on blur, pointer-out, or `Escape` (WCAG 1.4.13). The bubble can itself
+  be hovered without closing.
+- `tooltipRole` sets what the text is to the element:
+  - `description` (default): linked through `aria-describedby` to text held in
+    a hidden container, so the description exists before the bubble does. Ids
+    the element already carries are kept.
+  - `label`: set as the element's `aria-label`, for a control with no other
+    name.
+  - `none`: nothing is added, for when the element already says the same
+    words and a description would be read twice.
+- The bubble is a `role="tooltip"` manual popover in the native top layer,
+  built on first show and appended to the nearest enclosing `dialog` or
+  popover, else the body, so it is never inert inside a modal dialog.
+- If the element has nothing focusable in it, it becomes keyboard-reachable
+  (`tabindex="0"`), and a tap toggles the bubble. A click on a control hides
+  the bubble until the pointer leaves.
+- `tooltipDisabled` shows nothing and removes the description or name it
+  added, so a control is never described by a bubble that cannot appear.
+- Never put essential controls or essential information inside a tooltip.
+- The `<uni-tooltip>` wrapper is deprecated; it runs the same behavior with
+  the `description` role.
 
 ### Form controls (Signal Forms)
 All controls implement `FormValueControl`/`FormCheckboxControl` and set
@@ -372,9 +385,10 @@ All controls implement `FormValueControl`/`FormCheckboxControl` and set
 - A symbol-only option (`symbolName` + `labelHidden`) keeps its `label` in the
   DOM as the accessible name; the symbol itself is `aria-hidden`.
 - Truncation is visual only. The full label stays in the DOM as the name, and
-  while it is cut short the option shows it in a `uni-tooltip`, on hover and on
-  keyboard focus. A symbol-only option always has that tooltip. Each option
-  sits in a tooltip wrapper with no role, so the group still owns its radios.
+  while it is cut short the option shows it in a tooltip, on hover and on
+  keyboard focus. A symbol-only option always has that tooltip. The tooltip is
+  `tooltipRole="none"`: the option already says the words, so nothing is read
+  twice.
 - The thumb is decoration (`aria-hidden`). Its slide and the label color change
   sit behind `prefers-reduced-motion: no-preference`; the focus ring is never
   animated.
