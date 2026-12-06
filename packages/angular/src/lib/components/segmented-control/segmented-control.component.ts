@@ -108,7 +108,7 @@ interface ThumbPlacement {
           [uni-tooltip]="option.label"
           [tooltipDisabled]="!tips()[i]"
           tooltipRole="none"
-          tooltipPlacement="bottom"
+          [tooltipPlacement]="tipPlacement()"
           (click)="select(i)"
         >
           @if (option.symbolName; as symbolName) {
@@ -195,6 +195,15 @@ export class UniSegmentedControlComponent<T = unknown>
 
   /** Which labels are cut short by the track's width, by option index. */
   private readonly truncated = signal<readonly boolean[]>([]);
+
+  /**
+   * Below the track while the control's label is drawn above it, where a
+   * bubble would cover the label; above, the tooltip's usual side, when there
+   * is no label on screen to cover.
+   */
+  protected readonly tipPlacement = computed(() =>
+    this.label() && !this.labelHidden() ? 'bottom' : 'top'
+  );
 
   /** Which options show their label in a tooltip: a truncated one, and a symbol-only one. */
   protected readonly tips = computed(() => {

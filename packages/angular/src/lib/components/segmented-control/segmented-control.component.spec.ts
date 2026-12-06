@@ -154,6 +154,18 @@ describe('UniSegmentedControlComponent', () => {
       expect(label?.hasAttribute('uni-text')).toBe(false);
     });
 
+    it('opens option tooltips below a drawn label, and above when there is none to cover', () => {
+      const placement = () =>
+        ng
+          .getDirectives(radios(fixture)[0])
+          .find((d): d is UniTooltipDirective => d instanceof UniTooltipDirective)
+          ?.tooltipPlacement();
+      expect(placement()).toBe('bottom');
+      host.labelHidden.set(true);
+      fixture.detectChanges();
+      expect(placement()).toBe('top');
+    });
+
     it('disables a single option', () => {
       expect(radios(fixture).map((radio) => radio.disabled)).toEqual([false, false, true, false]);
     });

@@ -386,7 +386,9 @@ All controls implement `FormValueControl`/`FormCheckboxControl` and set
   DOM as the accessible name; the symbol itself is `aria-hidden`.
 - Truncation is visual only. The full label stays in the DOM as the name, and
   while it is cut short the option shows it in a tooltip, on hover and on
-  keyboard focus. A symbol-only option always has that tooltip. The tooltip is
+  keyboard focus. A symbol-only option always has that tooltip. It opens below
+  the track while the control's label is drawn above it, and above the track
+  when the label is hidden or empty. The tooltip is
   `tooltipRole="none"`: the option already says the words, so nothing is read
   twice.
 - The thumb is decoration (`aria-hidden`). Its slide and the label color change
