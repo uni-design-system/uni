@@ -1,0 +1,129 @@
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as Stories from './segmented-control.stories';
+import { StoryUsage } from '../../../stories/blocks/StoryUsage';
+import { StoryExample } from '../../../stories/blocks/StoryExample';
+import { ThemeOptions } from '../../../stories/blocks/ThemeOptionsBlock';
+
+<Meta of={Stories} name="Segmented Control" />
+<Title />
+
+`import { UniSegmentedControlComponent } from '@uni-design-system/uni-angular';`
+
+## Overview
+
+A short set of exclusive choices shown side by side in one track, with a thumb
+that slides to the chosen one: Dark | Light, Pages | Items. It is a radio group
+in a single line, so reach for it when two to about six options with labels of a
+word or two must fit where a column of radios would not. It implements
+`FormValueControl`, so it binds with the Signal Forms `[formField]` directive or
+a direct `[(value)]` model.
+
+Options are the same `Option<T>` objects `uni-select` and `uni-combobox` take.
+Colors, shape, type and motion resolve from the `segmentedControl` theme
+options, and the track's height from its `sizes` block.
+
+## Usage
+
+<StoryUsage of={Stories.Default} />
+
+## Sizes
+
+`sm` and `md` are the text button's heights at the same size, and `lg` (the
+default) is the input's, so the control can share a row with either.
+
+<StoryExample of={Stories.Sizes} />
+
+## Filling the container
+
+By default the track is as wide as its options and never wider than its
+container. `fullWidth` fills the container and gives every option the same
+width.
+
+<StoryExample of={Stories.FullWidth} />
+
+## When the labels do not fit
+
+The track does not wrap or scroll. Labels stay on one line, are cut with an
+ellipsis, and carry their full text as a tooltip. If this happens at the widths
+you design for, the labels are too long or there are too many options.
+
+<StoryExample of={Stories.Truncation} />
+
+## Symbols
+
+An option's `symbolName` draws a Material Symbol before its label. Setting
+`labelHidden` on the option as well leaves only the symbol; the label stays
+required, as the option's accessible name and its tooltip.
+
+<StoryExample of={Stories.Symbols} />
+
+## Disabled
+
+Disable the control with `disabled`, or one choice with `disabled` on its
+option. Arrow keys skip a disabled option.
+
+<StoryExample of={Stories.Disabled} />
+
+## Naming without printing the name
+
+`label` is required, because it names the group. When the question is already
+on screen beside the control, `labelHidden` keeps the string for assistive
+technology and takes it out of the layout.
+
+<StoryExample of={Stories.HiddenLabel} />
+
+## Signal Forms
+
+```ts
+readonly model = signal<{ appearance: string | null }>({ appearance: null });
+readonly settings = form(this.model, (path) => {
+  required(path.appearance);
+});
+```
+
+```html
+<uni-segmented-control label="Appearance" [options]="options" [formField]="settings.appearance" />
+```
+
+A `null` value shows nothing chosen. Once the user picks there is no way back to
+none: activating the chosen option does nothing.
+
+<StoryExample of={Stories.FormSignals} />
+
+## Motion
+
+The thumb is one element that slides from the old option to the new one on the
+`motion` option (the `control` token by default, the same one the toggle's knob
+and the radio's dot use), and the label color turns over the same duration. A
+hovered option that is not chosen takes a light tint on `hoverMotion` (`snap`).
+
+The thumb only slides when the value changes. It appears in place on first
+render, and it is placed at once when the container resizes, a font loads, the
+options change, or the value changed while the control was not displayed. With
+reduced motion requested, every change is immediate.
+
+## Theme options
+
+<ThemeOptions componentName="segmentedControl" />
+
+## Accessibility
+
+- A `role="radiogroup"` named by `label`; each option is a `role="radio"` with `aria-checked`.
+- One tab stop: the chosen option, or the first enabled option while nothing is chosen.
+- Left / Up and Right / Down move the choice and the focus together and wrap; Home and End go to the first and last option. Disabled options are skipped, and Left / Right swap in a right-to-left context.
+- `labelHidden` hides the label visually while keeping it as the group's accessible name.
+- A symbol-only option still needs a `label`: it is the option's accessible name and tooltip.
+- A truncated label keeps its full text as the accessible name and shows it as a tooltip.
+
+## Do
+
+- Use for two to about six exclusive choices with labels of a word or two
+- Use `fullWidth` in a narrow panel so every option gets the same width
+- Give every control a `label`, hidden with `labelHidden` when a heading beside it already says it
+
+## Don't
+
+- Use it to switch between panels of content: that is `uni-tabs`
+- Use it for independent on/off choices or multiple selection: that is `uni-tag-group` or `uni-toggle`
+- Use it for long labels or many options: that is `uni-radio` or `uni-select`
