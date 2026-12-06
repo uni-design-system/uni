@@ -22,7 +22,9 @@ The panel adds no padding of its own: content sits flush against the tablist, an
 the spacing around it is yours to set on whatever you project.
 
 The default tokens render underline tabs; a theme that sets `borderRadius: 'max'` and
-an `activeColor` gets segmented pills without any component changes.
+an `activeColor` gets pill-shaped tabs without any component changes. Tabs choose
+which panel is shown. To choose a value, as in a form or a settings row, use
+`uni-segmented-control`, which is a radio group and binds to a model.
 
 ## Usage
 

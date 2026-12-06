@@ -16,6 +16,7 @@ import { UniMultiSelectDropdownComponent } from './multi-select-dropdown/multi-s
 import { UniMultiSelectComponent } from './multi-select/multi-select.component';
 import { UniRadioComponent } from './radio/radio.component';
 import { UniSearchInputComponent } from './search-input/search-input.component';
+import { UniSegmentedControlComponent } from './segmented-control/segmented-control.component';
 import { UniSelectComponent } from './select-input/select-input.component';
 import { UniSliderComponent } from './slider/slider.component';
 import { UniNumberInputComponent } from './number-input/number-input.component';
@@ -54,6 +55,7 @@ export const UNI_FORMS = [
   UniSelectComponent,
   UniCheckboxComponent,
   UniRadioComponent,
+  UniSegmentedControlComponent,
   UniToggleComponent,
   UniComboboxComponent,
   UniMultiSelectComponent,

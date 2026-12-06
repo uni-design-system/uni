@@ -980,6 +980,24 @@ Inheritance (inputs listed once, available on all subclasses):
   - `searchSubmit: string` — A committed search: Enter, or a suggestion chosen from the list.
   - `suggestionSelected: string`
 
+## UniSegmentedControlComponent
+- selector: `uni-segmented-control`
+- inputs:
+  - `disabled: boolean` = false
+  - `invalid: boolean` = false
+  - `dirty: boolean` = false
+  - `required: boolean` = false — Synced from required() validators by the Signal Forms [formField] directive.
+  - `ariaDescribedBy: string` — Id(s) of external element(s) describing this control — typically your app-rendered error message — exposed as aria-describedby.
+  - `options: readonly UniSegmentedControlOption<T>[]` = [] — The choices, in order. Meant for two to about six, each a word or two.
+  - `label: string` (required) — The question the options answer. Names the group and is drawn above the track.
+  - `labelHidden: boolean` = false — Keep `label` as the group's accessible name, but do not draw it: for a control whose question is already on screen beside it.
+  - `fullWidth: boolean` = false — Fill the container, with every option the same width.
+- two-way models:
+  - `value: T | null` = null — The chosen option's value, or `null` while nothing is chosen.
+  - `touched: boolean` = false
+- outputs:
+  - `touch: void` — Angular 22 marks the bound field touched through this output; the `touched` model above is bound inward by the directive and no longer propagates back out.
+
 ## UniSelectComponent
 - selector: `uni-select`
 - inputs:

@@ -767,6 +767,37 @@ const buildComponents = (c: Colors): ComponentThemes => ({
       lg: { height: 40 },
     },
   },
+  // A radio group drawn as one pill: the track holds the options and a single
+  // thumb slides to the chosen one. Colors are options rather than variant
+  // roles, so a theme can re-point the thumb (say, a `surface` thumb with a
+  // `raised` shadow on a tinted track) without a variant standing in the way.
+  //
+  // `height` is the whole track; `padding` is the space either side of an
+  // option's label. `sm` and `md` match the text button at the same size and
+  // `lg`, BaseComponent's default, matches `input.options.height`.
+  segmentedControl: {
+    options: {
+      trackColor: 'surface-variant',
+      border: undefined,
+      borderRadius: 'max',
+      thumbColor: 'primary',
+      thumbShadow: undefined,
+      textColor: 'on-surface-variant',
+      activeTextColor: 'on-primary',
+      typeface: 'label',
+      inset: 'xxs',
+      gap: 'none',
+      motion: 'control',
+      hoverMotion: 'snap',
+      labelTextRole: 'label',
+      labelGap: 'xs',
+    },
+    sizes: {
+      sm: { height: 22, padding: 10, fontSize: 12 },
+      md: { height: 26, padding: 12, fontSize: 13 },
+      lg: { height: 32, padding: 14 },
+    },
+  },
   // Every visual knob is a token, so a theme can turn the default underline
   // tabs into pills (borderRadius 'max' + activeColor) or restyle the
   // indicator without touching component code.

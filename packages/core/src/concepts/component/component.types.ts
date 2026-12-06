@@ -49,6 +49,7 @@ export type ComponentName =
   | 'quantityStepper'
   | 'radio'
   | 'searchInput'
+  | 'segmentedControl'
   | 'select'
   | 'skeleton'
   | 'slider'

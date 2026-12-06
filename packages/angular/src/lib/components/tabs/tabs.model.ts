@@ -4,6 +4,8 @@ import type { Border, ColorKey, Motion, OptionalSize, Radius, Thickness, Typefac
  * Theme-level options for `uni-tabs`, resolved by token name. The defaults
  * render Material-style underline tabs; a theme can re-point the tokens to
  * get pills (`borderRadius: 'max'` + `activeColor`) or any custom treatment.
+ * Pill tabs still select a panel; `uni-segmented-control` is the one that
+ * selects a value.
  */
 export interface UniTabsOptions {
   /** Named motion primitive for a tab's ink and indicator transition. Defaults to `snap`. */
@@ -28,7 +30,7 @@ export interface UniTabsOptions {
   divider?: Border;
   /** Space between tabs, as a spacing token. */
   gap?: OptionalSize;
-  /** Tab corner radius — 'max' plus `activeColor` gives segmented pills. */
+  /** Tab corner radius — 'max' plus `activeColor` gives pill-shaped tabs. */
   borderRadius?: Radius;
   /** Horizontal padding inside each tab, as a spacing token. */
   padding?: OptionalSize;

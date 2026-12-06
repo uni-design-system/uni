@@ -353,6 +353,30 @@ All controls implement `FormValueControl`/`FormCheckboxControl` and set
   has no room to show an error and no `rejected` output to report one. Use
   NumberInput where the input needs to be validated in place.
 
+### SegmentedControl
+- A `role="radiogroup"` named by its required `label` through
+  `aria-labelledby`; `labelHidden` hides the label visually and keeps it as the
+  name. Each option is a `<button role="radio">` with `aria-checked`.
+- **Roving tabindex, one tab stop:** the chosen option, or the first enabled
+  option while nothing is chosen (or while the chosen one is disabled).
+- `ArrowRight`/`ArrowDown` choose the next option and `ArrowLeft`/`ArrowUp` the
+  previous one, moving focus with the choice and wrapping at the ends;
+  `Home`/`End` go to the first and last. Disabled options are skipped. Left and
+  Right swap under `dir="rtl"`; Up and Down do not.
+- Activating the chosen option does nothing: a radio group has no "none" once a
+  value is set.
+- `disabled` disables every option and sets `aria-disabled` on the group, which
+  then has no tab stop, as with native radios.
+- A symbol-only option (`symbolName` + `labelHidden`) keeps its `label` in the
+  DOM as the accessible name; the symbol itself is `aria-hidden`.
+- Truncation is visual only. The full label stays in the DOM as the name and is
+  set as `title` on the option while it is cut short.
+- The thumb is decoration (`aria-hidden`). Its slide and the label color change
+  sit behind `prefers-reduced-motion: no-preference`; the focus ring is never
+  animated.
+- `touched` is set when the user chooses an option and when focus leaves the
+  group, not when it moves between options.
+
 ### Slider
 - Each thumb is a `role="slider"` with `tabindex="0"`, `aria-valuenow`,
   `aria-valuemin`, `aria-valuemax` and **`aria-valuetext` in the display

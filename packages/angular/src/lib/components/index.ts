@@ -54,6 +54,7 @@ export * from './quantity-stepper';
 export * from './radio';
 export * from './scroll-area';
 export * from './search-input';
+export * from './segmented-control';
 export * from './select-input';
 export * from './skeleton';
 export * from './slider';
