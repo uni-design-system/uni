@@ -130,6 +130,8 @@ what consumers must supply themselves.
   layer, linked via `aria-describedby` to the focusable trigger. If the
   projected content isn't focusable, the host becomes keyboard-reachable
   (`tabindex="0"`).
+- `disabled` shows nothing and removes the `aria-describedby` link, so a
+  control is never described by a bubble that cannot appear.
 - Never put essential controls inside a tooltip label.
 
 ### Form controls (Signal Forms)
@@ -369,8 +371,10 @@ All controls implement `FormValueControl`/`FormCheckboxControl` and set
   then has no tab stop, as with native radios.
 - A symbol-only option (`symbolName` + `labelHidden`) keeps its `label` in the
   DOM as the accessible name; the symbol itself is `aria-hidden`.
-- Truncation is visual only. The full label stays in the DOM as the name and is
-  set as `title` on the option while it is cut short.
+- Truncation is visual only. The full label stays in the DOM as the name, and
+  while it is cut short the option shows it in a `uni-tooltip`, on hover and on
+  keyboard focus. A symbol-only option always has that tooltip. Each option
+  sits in a tooltip wrapper with no role, so the group still owns its radios.
 - The thumb is decoration (`aria-hidden`). Its slide and the label color change
   sit behind `prefers-reduced-motion: no-preference`; the focus ring is never
   animated.

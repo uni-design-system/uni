@@ -19,6 +19,11 @@ returns, so a label that changes with the control's state ("Expand" →
 "Collapse") never blinks back mid-interaction. Tapping a non-interactive
 tooltip (inline text) still toggles the bubble.
 
+For a tooltip that applies only some of the time, such as the full text of a
+label while that label is truncated, keep the wrapper and bind `disabled`.
+Adding and removing the wrapper instead recreates the control inside it, which
+drops its focus.
+
 ## Usage
 
 <StoryUsage
@@ -50,6 +55,6 @@ tooltip (inline text) still toggles the bubble.
 
 ## Accessibility
 
-- `role="tooltip"` linked to the trigger via `aria-describedby` (wired once — the bubble is always in the DOM).
+- `role="tooltip"` linked to the trigger via `aria-describedby`; the bubble is always in the DOM, and the link is removed while `disabled`.
 - Shows on keyboard focus, hides on blur and Escape; stays open while hovered (WCAG 1.4.13).
 - Non-focusable triggers get `tabindex="0"` so keyboard users can reach the tooltip.

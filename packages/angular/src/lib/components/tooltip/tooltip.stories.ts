@@ -12,6 +12,13 @@ const meta: Meta<StoryType> = {
       imports: [UniTextDirective],
     }),
   ],
+  argTypes: {
+    disabled: {
+      control: 'boolean',
+      description:
+        'Turn the tooltip off without unwrapping its content: nothing shows and the wrapped control is not described by the bubble. For a tooltip that applies only some of the time, such as the full text of a label while it is truncated. Default: false',
+    },
+  },
   render: (args) => {
     const { ...props } = args;
     return {
@@ -32,5 +39,6 @@ export const Primary: Story = {
     label: 'Bottom-start tooltip',
     placement: 'bottom-start',
     inlineText: true,
+    disabled: false,
   },
 };

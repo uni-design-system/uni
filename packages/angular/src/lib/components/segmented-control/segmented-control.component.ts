@@ -22,6 +22,7 @@ import { motionSafe, uniqueId, visuallyHidden } from '../../cdk';
 import { BaseComponent, COMPONENT_NAME } from '../base/base.component';
 import { UniSymbolComponent } from '../symbol/symbol.component';
 import { UniTextDirective } from '../text/text.directive';
+import { UniTooltipComponent } from '../tooltip/tooltip.component';
 import type {
   UniSegmentedControlOption,
   UniSegmentedControlOptions,
@@ -54,7 +55,7 @@ interface ThumbPlacement {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'uni-segmented-control',
-  imports: [UniSymbolComponent, UniTextDirective],
+  imports: [UniSymbolComponent, UniTextDirective, UniTooltipComponent],
   providers: [{ provide: COMPONENT_NAME, useValue: 'segmentedControl' }],
   host: { '[class]': 'hostClass()' },
   template: `
@@ -95,27 +96,32 @@ interface ThumbPlacement {
         ></span>
       }
       @for (option of options(); track $index; let i = $index) {
-        <button
-          #segment
-          type="button"
-          role="radio"
-          class="segment"
-          [class.checked]="i === selectedIndex()"
-          [attr.aria-checked]="i === selectedIndex()"
-          [attr.tabindex]="i === tabStopIndex() ? 0 : -1"
-          [attr.title]="titles()[i]"
-          [disabled]="disabled() || !!option.disabled"
-          (click)="select(i)"
-        >
-          @if (option.symbolName; as symbolName) {
-            <uni-symbol [name]="symbolName" [opticalSize]="symbolSize()" />
-          }
-          @if (option.symbolName && option.labelHidden) {
-            <span [class]="srOnlyClass">{{ option.label }}</span>
-          } @else {
-            <span class="label">{{ option.label }}</span>
-          }
-        </button>
+        <!-- Always wrapped, and switched by the tooltip's disabled input:
+             wrapping only while a label is cut short would recreate the
+             option and drop its focus. -->
+        <!-- Below the track: above it would cover the control's own label. -->
+        <uni-tooltip [label]="option.label" placement="bottom" [disabled]="!tips()[i]">
+          <button
+            #segment
+            type="button"
+            role="radio"
+            class="segment"
+            [class.checked]="i === selectedIndex()"
+            [attr.aria-checked]="i === selectedIndex()"
+            [attr.tabindex]="i === tabStopIndex() ? 0 : -1"
+            [disabled]="disabled() || !!option.disabled"
+            (click)="select(i)"
+          >
+            @if (option.symbolName; as symbolName) {
+              <uni-symbol [name]="symbolName" [opticalSize]="symbolSize()" />
+            }
+            @if (option.symbolName && option.labelHidden) {
+              <span [class]="srOnlyClass">{{ option.label }}</span>
+            } @else {
+              <span class="label">{{ option.label }}</span>
+            }
+          </button>
+        </uni-tooltip>
       }
     </div>
   `,
@@ -192,11 +198,11 @@ export class UniSegmentedControlComponent<T = unknown>
   /** Which labels are cut short by the track's width, by option index. */
   private readonly truncated = signal<readonly boolean[]>([]);
 
-  /** Full label as a tooltip, for a truncated label and for a symbol-only option. */
-  protected readonly titles = computed(() => {
+  /** Which options show their label in a tooltip: a truncated one, and a symbol-only one. */
+  protected readonly tips = computed(() => {
     const truncated = this.truncated();
-    return this.options().map((option, index) =>
-      (option.symbolName && option.labelHidden) || truncated[index] ? option.label : null
+    return this.options().map(
+      (option, index) => !!(option.symbolName && option.labelHidden) || !!truncated[index]
     );
   });
 
@@ -410,6 +416,13 @@ export class UniSegmentedControlComponent<T = unknown>
         ...motionSafe({ transition: `transform ${slide}, width ${slide}` }),
       },
 
+      // Each option sits in a tooltip wrapper, so the wrapper is the track's
+      // flex item: it takes the sizing, and the option fills it.
+      '& uni-tooltip': {
+        flex: this.fullWidth() ? '1 1 0' : '0 1 auto',
+        minWidth: 0,
+      },
+
       '& .segment': {
         // Positioned, so the labels paint over the thumb that precedes them.
         position: 'relative',
@@ -417,7 +430,7 @@ export class UniSegmentedControlComponent<T = unknown>
         alignItems: 'center',
         justifyContent: 'center',
         gap: this.theme.getSpacing('xs'),
-        flex: this.fullWidth() ? '1 1 0' : '0 1 auto',
+        flex: '1 1 auto',
         minWidth: 0,
         margin: 0,
         border: 0,

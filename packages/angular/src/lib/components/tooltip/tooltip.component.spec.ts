@@ -42,6 +42,36 @@ describe('UniTooltipComponent', () => {
     expect(host.getAttribute('tabindex')).toBe('0');
   });
 
+  it('shows nothing and describes nothing while disabled, and resumes when enabled', async () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const tip = host.querySelector('[role="tooltip"]')!;
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.hasAttribute('aria-describedby')).toBe(false);
+    host.click();
+    expect(tip.hasAttribute('fade')).toBe(false);
+
+    fixture.componentRef.setInput('disabled', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.getAttribute('aria-describedby')).toBe(fixture.componentInstance.tooltipId);
+    host.click();
+    expect(tip.getAttribute('fade')).toBe('in');
+  });
+
+  it('closes an open bubble when it is disabled', async () => {
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    const tip = host.querySelector('[role="tooltip"]')!;
+    host.click();
+    expect(tip.getAttribute('fade')).toBe('in');
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(tip.getAttribute('fade')).toBe('out');
+  });
+
   it('keeps tap-to-toggle on a non-interactive host', async () => {
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement;
@@ -56,7 +86,7 @@ describe('UniTooltipComponent', () => {
     const hostFixture = TestBed.createComponent(InteractiveHost);
     hostFixture.detectChanges();
     const tooltip: UniTooltipComponent = hostFixture.debugElement.query(
-      (node) => node.componentInstance instanceof UniTooltipComponent,
+      (node) => node.componentInstance instanceof UniTooltipComponent
     ).componentInstance;
     const el: HTMLElement = hostFixture.nativeElement;
     const tip = el.querySelector('[role="tooltip"]')!;
@@ -73,7 +103,7 @@ describe('UniTooltipComponent', () => {
       Object.assign(new Event('animationend'), {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         animationName: (tooltip as any).tooltipFadeOut,
-      }),
+      })
     );
 
     // The pointer never left: the hover machinery must not re-show.

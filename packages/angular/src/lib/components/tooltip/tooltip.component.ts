@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   afterRenderEffect,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -10,6 +11,7 @@ import {
   input,
   Renderer2,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { css, keyframes } from '@emotion/css';
@@ -86,6 +88,14 @@ export class UniTooltipComponent extends BaseComponent<UniTooltipOptions> {
   placement = input<Placement>('top');
   inlineText = input<boolean>(false);
 
+  /**
+   * Turn the tooltip off without unwrapping its content: nothing shows, and
+   * the wrapped control is no longer described by the bubble. For a tooltip
+   * that only applies some of the time, such as the full text of a label
+   * while that label is truncated. Removing the wrapper instead would destroy
+   * and recreate the control inside it, dropping its focus.
+   */
+  disabled = input(false, { transform: booleanAttribute });
 
   private tipRef = viewChild.required<ElementRef<HTMLElement>>('tip');
 
@@ -129,7 +139,20 @@ export class UniTooltipComponent extends BaseComponent<UniTooltipOptions> {
       if (!host.querySelector(FOCUSABLE_SELECTOR) && !host.matches(FOCUSABLE_SELECTOR)) {
         this.renderer.setAttribute(host, 'tabindex', '0');
       }
-      this.renderer.setAttribute(resolveFocusTarget(host), 'aria-describedby', this.tooltipId);
+    });
+
+    // The relationship follows `disabled`: a control must not be described by
+    // a bubble that will never show. A bubble already open closes with it.
+    afterRenderEffect(() => {
+      const target = resolveFocusTarget(this.elRef.nativeElement as HTMLElement);
+      if (this.disabled()) {
+        if (target.getAttribute('aria-describedby') === this.tooltipId) {
+          this.renderer.removeAttribute(target, 'aria-describedby');
+        }
+        untracked(() => this.hideTooltip());
+      } else {
+        this.renderer.setAttribute(target, 'aria-describedby', this.tooltipId);
+      }
     });
   }
 
@@ -193,7 +216,7 @@ export class UniTooltipComponent extends BaseComponent<UniTooltipOptions> {
   }
 
   showTooltip() {
-    if (this.visible()) return;
+    if (this.visible() || this.disabled()) return;
     const tip = this.tipRef().nativeElement;
     tip.showPopover();
     this.renderer.setAttribute(tip, 'fade', 'in');

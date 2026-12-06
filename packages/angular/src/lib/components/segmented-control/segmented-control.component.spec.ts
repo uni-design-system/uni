@@ -45,6 +45,12 @@ const radios = (fixture: ComponentFixture<unknown>): HTMLButtonElement[] =>
 const thumb = (fixture: ComponentFixture<unknown>): HTMLElement | null =>
   root(fixture).querySelector('.thumb');
 
+/** The text of the tooltip describing an option, or null when it has none switched on. */
+const tipFor = (radio: HTMLElement): string | null => {
+  const id = radio.getAttribute('aria-describedby');
+  return id ? (document.getElementById(id)?.firstChild?.textContent ?? null) : null;
+};
+
 /** Render, let the after-render measurement run, and render what it found. */
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
@@ -79,6 +85,16 @@ describe('UniSegmentedControlComponent', () => {
     it('is a radio group named by its label', () => {
       const label = document.getElementById(group(fixture).getAttribute('aria-labelledby')!);
       expect(label?.textContent?.trim()).toBe('Background');
+    });
+
+    it('keeps every radio owned by the group through its tooltip wrapper', () => {
+      // The wrapper is a plain element with no role, so ownership passes through.
+      for (const radio of radios(fixture)) {
+        expect(radio.parentElement?.tagName).toBe('UNI-TOOLTIP');
+        expect(radio.parentElement?.hasAttribute('role')).toBe(false);
+        expect(radio.parentElement?.hasAttribute('tabindex')).toBe(false);
+        expect(radio.closest('[role="radiogroup"]')).toBe(group(fixture));
+      }
     });
 
     it('renders one radio per option, with the chosen one checked', () => {
@@ -228,8 +244,9 @@ describe('UniSegmentedControlComponent', () => {
       // The symbol's ligature text is aria-hidden; the label is what is read.
       expect(items.querySelector('.label')).toBeNull();
       expect(items.textContent).toContain('Items');
-      expect(items.getAttribute('title')).toBe('Items');
-      expect(pages.hasAttribute('title')).toBe(false);
+      // Its label is the tooltip; an option that shows its label has none.
+      expect(tipFor(items)).toBe('Items');
+      expect(tipFor(pages)).toBeNull();
     });
   });
 
@@ -264,7 +281,9 @@ describe('UniSegmentedControlComponent thumb', () => {
     );
   };
   const indexOf = (el: HTMLElement) =>
-    Array.from(el.parentElement?.querySelectorAll('[role="radio"]') ?? []).indexOf(el);
+    Array.from(el.closest('[role="radiogroup"]')?.querySelectorAll('[role="radio"]') ?? []).indexOf(
+      el
+    );
 
   beforeEach(async () => {
     localStorage.clear();
@@ -348,12 +367,13 @@ describe('UniSegmentedControlComponent thumb', () => {
     cut = ['On the paper'];
     host.options.set([...OPTIONS]);
     await settle(fixture);
-    expect(radios(fixture).map((radio) => radio.getAttribute('title'))).toEqual([
-      null,
-      'On the paper',
-      null,
-      null,
-    ]);
+    expect(radios(fixture).map(tipFor)).toEqual([null, 'On the paper', null, null]);
+
+    // And drops it again once the label fits.
+    cut = [];
+    host.options.set([...OPTIONS]);
+    await settle(fixture);
+    expect(radios(fixture).map(tipFor)).toEqual([null, null, null, null]);
   });
 });
 

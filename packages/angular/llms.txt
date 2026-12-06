@@ -1295,6 +1295,7 @@ Inheritance (inputs listed once, available on all subclasses):
   - `label: string` (required)
   - `placement: Placement` = 'top'
   - `inlineText: boolean` = false
+  - `disabled: boolean` = false — Turn the tooltip off without unwrapping its content: nothing shows, and the wrapped control is no longer described by the bubble. For a tooltip that only applies some of the time, such as the full text of a label while that label is truncated. Removing the wrapper instead would destroy and recreate the control inside it, dropping its focus.
 
 ## UniTourComponent
 - selector: `uni-tour`
