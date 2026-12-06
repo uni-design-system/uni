@@ -11,7 +11,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { emittedRuleFor } from '../../../testing/emitted-css';
 import { ThemeService } from '../../theming';
+import { UniTooltipDirective } from '../tooltip/tooltip.directive';
 import { UniTagComponent } from './tag.component';
+
+/** Angular's dev-mode debugging global: the directives on an element. */
+declare const ng: { getDirectives(element: Element): object[] };
 
 describe('UniTagComponent', () => {
   let fixture: ComponentFixture<UniTagComponent>;
@@ -59,6 +63,38 @@ describe('UniTagComponent', () => {
     fixture = TestBed.createComponent(UniTagComponent);
     host = fixture.nativeElement;
     fixture.detectChanges();
+  });
+
+  describe('a label cut short by maxWidth', () => {
+    const tooltip = () =>
+      ng
+        .getDirectives(bodyButton()!)
+        .find((d): d is UniTooltipDirective => d instanceof UniTooltipDirective)!;
+    const bubble = () => document.getElementById(tooltip().tooltipId);
+
+    it('is shown in full as a title on a static chip, which has no tab stop for a tooltip', () => {
+      setInputs({ label: 'A very long project name', maxWidth: '8ch' });
+      expect(host.querySelector('[title]')?.getAttribute('title')).toBe('A very long project name');
+      expect(host.querySelector('[tabindex]')).toBeNull();
+    });
+
+    it('is shown in full in a tooltip on an interactive chip, adding nothing for a screen reader', () => {
+      setInputs({ label: 'A very long project name', maxWidth: '8ch', interactive: true });
+      expect(host.querySelector('[title]')).toBeNull();
+
+      tooltip().showTooltip();
+      expect(bubble()?.textContent).toBe('A very long project name');
+      expect(bubble()?.getAttribute('fade')).toBe('in');
+      // Visual only: the chip's own text is already its name.
+      expect(bodyButton()!.hasAttribute('aria-describedby')).toBe(false);
+      expect(bodyButton()!.hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('offers no tooltip without a truncation budget', () => {
+      setInputs({ label: 'Short', interactive: true });
+      tooltip().showTooltip();
+      expect(bubble()).toBeNull();
+    });
   });
 
   it('creates', () => {

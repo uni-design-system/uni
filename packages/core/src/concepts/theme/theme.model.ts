@@ -70,7 +70,7 @@ export interface MotionToken {
   scale?: number;
 }
 
-export type MotionName = 'popup' | 'panel' | 'reveal' | 'notification' | 'control';
+export type MotionName = 'popup' | 'panel' | 'reveal' | 'notification' | 'control' | 'snap';
 /** Open like Borders/Shadows: extra named primitives allowed. */
 export type Motions = Partial<Record<MotionName | string, MotionToken>>;
 export type Motion = keyof Motions;

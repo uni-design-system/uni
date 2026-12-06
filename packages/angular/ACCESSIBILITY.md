@@ -171,7 +171,7 @@ All controls implement `FormValueControl`/`FormCheckboxControl` and set
 - **SelectInput** — native `<select>`; provide `ariaLabel` (a placeholder is
   not a label).
 - All controls expose `required` (synced from `required()` validators by the
-  `[field]` directive) as `aria-required`.
+  `[formField]` directive) as `aria-required`.
 - Error *messages* are not rendered by the controls — render your own and pass
   its element id via the `ariaDescribedBy` input, which is exposed as
   `aria-describedby` on the native control.
@@ -224,6 +224,40 @@ All controls implement `FormValueControl`/`FormCheckboxControl` and set
   chip's text remains its accessible name.
 - `invalid` sets `aria-invalid` and adds a dashed underline, so the state is not
   carried by colour alone (WCAG 1.4.1).
+- A label cut short by `maxWidth` keeps its full text in the DOM as the name.
+  An interactive chip shows it in a tooltip, on hover and on keyboard focus,
+  with `tooltipRole="none"` so nothing is read twice. A static chip has no tab
+  stop to show one from, so it carries a native `title` instead.
+
+### TagGroup
+- The row is a `role="toolbar"` with `aria-orientation="horizontal"`; each chip
+  body is a `<button>` with `aria-pressed`. Give the group a name with
+  `aria-label` or `aria-labelledby` on the element.
+- **Roving tabindex, one tab stop**, on the chip that last had focus (the first
+  to begin with).
+- `ArrowRight`/`ArrowDown` move focus to the next chip and
+  `ArrowLeft`/`ArrowUp` to the previous one; `Home`/`End` go to the first and
+  last. Focus stops at the ends and does not wrap. Both axes move along the
+  row, because the row wraps onto further lines.
+- Arrow keys move focus only. `Enter` or `Space` on a chip picks it. Picking a
+  chip that is already selected clears it; otherwise single selection replaces
+  the value and `multiple` adds to it.
+
+### Tabs
+- WAI-ARIA tabs with automatic activation: a `role="tablist"` of
+  `<button role="tab">` with `aria-selected` and `aria-controls`, and one
+  `role="tabpanel"` labelled by its tab through `aria-labelledby`.
+- **Roving tabindex, one tab stop:** the selected tab. The panel is the next
+  stop (`tabindex="0"`), so its content is reachable when it holds nothing
+  focusable.
+- `ArrowRight`/`ArrowLeft` select the next and previous tab and move focus
+  with the selection, wrapping at the ends; `Home`/`End` select the first and
+  last. Disabled tabs are skipped. The arrows are not mirrored under
+  `dir="rtl"`.
+- Only the selected panel is in the DOM. Its fade and height change on a
+  switch are skipped under `prefers-reduced-motion`.
+- Tabs choose which panel is shown. To choose a value, use
+  `uni-segmented-control`, which is a radio group.
 
 ### TagInput
 - The text input is `role="combobox"` with `aria-expanded`, `aria-controls` and

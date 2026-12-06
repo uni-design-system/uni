@@ -22,7 +22,11 @@
   }
 
   @if (label(); as text) {
-    <span [class]="labelClass" [attr.title]="maxWidth() ? text : null">{{ text }}</span>
+    <!-- A static chip has no tab stop to show a tooltip from, so it keeps the
+         native title; an interactive chip shows a tooltip from its button. -->
+    <span [class]="labelClass" [attr.title]="maxWidth() && !interactive() ? text : null">{{
+      text
+    }}</span>
   } @else {
     <span [class]="labelClass"><ng-content></ng-content></span>
   }
@@ -37,6 +41,9 @@
     [disabled]="disabled()"
     [attr.aria-pressed]="selected() ?? null"
     [attr.tabindex]="controlTabIndex()"
+    [uni-tooltip]="label() ?? ''"
+    [tooltipDisabled]="!maxWidth() || !label()"
+    tooltipRole="none"
     (click)="activate()"
   >
     <ng-container [ngTemplateOutlet]="body"></ng-container>

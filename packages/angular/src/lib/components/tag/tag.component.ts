@@ -14,6 +14,7 @@ import { BaseComponent, COMPONENT_NAME } from '../base/base.component';
 import { UniIconComponent } from '../icon';
 import { UniIconButtonComponent } from '../icon-button/icon-button.component';
 import { UniSymbolComponent } from '../symbol';
+import { UniTooltipDirective } from '../tooltip/tooltip.directive';
 import type { UniTagOptions, UniTagValue } from './tag.model';
 
 /** The first length in a `padding` shorthand's inline position, as a number. */
@@ -48,7 +49,13 @@ const inlinePaddingOf = (style: Record<string, unknown>): number => {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'uni-tag',
-  imports: [NgTemplateOutlet, UniIconComponent, UniIconButtonComponent, UniSymbolComponent],
+  imports: [
+    NgTemplateOutlet,
+    UniIconComponent,
+    UniIconButtonComponent,
+    UniSymbolComponent,
+    UniTooltipDirective,
+  ],
   templateUrl: './tag.component.html',
   providers: [{ provide: COMPONENT_NAME, useValue: 'tag' }],
   host: {
@@ -338,8 +345,9 @@ export class UniTagComponent<
   /**
    * Truncating label. It grows, so a chip stretched to fill a justified row
    * puts the slack around its text instead of behind it — the tucked ends stay
-   * where they are and the label stays centred. `title` exposes the full text
-   * when a budget is set.
+   * where they are and the label stays centred. The full text is exposed
+   * when a budget is set: in a tooltip on an interactive chip, as a native
+   * `title` on a static one, which has no tab stop to show a tooltip from.
    */
   protected readonly labelClass = css({
     flex: '1 1 auto',

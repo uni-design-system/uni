@@ -74,19 +74,19 @@ export const appConfig = {
 Form controls (`Input`, `Checkbox`, `Radio`, `Toggle`, `SelectInput`,
 `MultiSelectDropdown`) implement Angular's Signal Forms
 `FormValueControl`/`FormCheckboxControl` interfaces — bind them straight to a
-field with `[field]`, no ControlValueAccessor involved:
+field with `[formField]`, no ControlValueAccessor involved:
 
 ```typescript
 import { Component, signal } from '@angular/core';
-import { form, required, minLength } from '@angular/forms/signals';
+import { FormField, form, required, minLength } from '@angular/forms/signals';
 import { UniCheckboxComponent, UniInputComponent } from '@uni-design-system/uni-angular';
 
 @Component({
   selector: 'app-signup',
-  imports: [UniInputComponent, UniCheckboxComponent],
+  imports: [UniInputComponent, UniCheckboxComponent, FormField],
   template: `
-    <uni-input label="Username" [field]="signupForm.username" />
-    <uni-checkbox label="Accept terms" [field]="signupForm.terms" />
+    <uni-input label="Username" [formField]="signupForm.username" />
+    <uni-checkbox label="Accept terms" [formField]="signupForm.terms" />
   `,
 })
 export class SignupComponent {
