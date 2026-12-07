@@ -77,7 +77,8 @@ Until the thumb has been measured, the chosen option carries the same fill
 itself, so there is never a frame without a selection.
 
 Both tokens are theme options (`motion`, `hoverMotion`), so you can retime the
-control without touching the shared tokens.
+control without touching the shared tokens. `snap` is now in the `MotionName`
+type as well; it was a base token already but missing from the type.
 
 ## 3. Where it differs from the request
 
@@ -169,9 +170,30 @@ could notice today:
 - `aria-describedby` points at a hidden description element, not at the
   bubble. The text announced is the same.
 
-One fix rides along: after a scroll flipped a tooltip, popover or tour callout
-to its other side, the arrow could stay on the old side until the next scroll.
-It now follows on the next frame.
+Three things the directive does that the wrapper never did, and the wrapper
+now does too:
+
+- **It stays hidden when a popover or dialog hands focus back.** A tooltip on
+  the button that opens an overlay no longer reappears when the overlay closes
+  and focus returns to that button. Hovering it, or tabbing away and back,
+  shows it again. This applies to any native popover or dialog, including
+  `uni-popover`, the dropdowns and `uni-dialog`.
+- **It can share a trigger.** A tooltip and a popover or dropdown on the same
+  element each keep their own anchor, so both position correctly, and both can
+  be open at once.
+- **A tooltip that is off costs nothing.** While `tooltipDisabled` has never
+  been false, the element gets no listeners and no inline style. Putting one
+  on every row or chip "in case it truncates" is fine.
+
+Two related changes in the same release:
+
+- **`uni-tag`:** an interactive tag with a `maxWidth` now shows its full label
+  in a tooltip, on hover and on keyboard focus, in place of a native `title`.
+  A static tag keeps the `title`, because it has no tab stop to show a tooltip
+  from.
+- **A fix:** after a scroll flipped a tooltip, popover or tour callout to its
+  other side, the arrow could stay on the old side until the next scroll. It
+  now follows on the next frame.
 
 ## 6. Replacing your three stand-ins
 
@@ -194,14 +216,24 @@ the thumb's placement and when it animates, replacing the options array,
 truncation tooltips, the motion tokens and the reduced-motion guard, and a
 `[formField]` binding (value, touched, required).
 
-Checked in Chrome: first paint without animation, the slide, retargeting under
-repeated arrow keys, the 240px truncation case and its tooltips.
+Checked in Chrome:
+
+- First paint without animation, the slide, and retargeting under repeated
+  arrow keys.
+- The 240px truncation case and its tooltips, below the track with the label
+  drawn and above it with `labelHidden`.
+- Resizing a `fullWidth` control with the middle option chosen: the thumb
+  matched the option at each width, without animating.
+- A tooltip on a `uni-popover` trigger: both anchored correctly, and no
+  tooltip when the popover closed and focus came back.
+- The tag tooltip on a truncated interactive tag.
 
 Not verified, and worth running on your side:
 
-- A screen reader: your "radio, 2 of 3, checked" check.
-- Resizing the container while a middle option is chosen. The thumb re-measures
-  on a `ResizeObserver`, which the unit tests cannot drive.
+- A screen reader: your "radio, 2 of 3, checked" check, and the three
+  `tooltipRole` values if you adopt `label` on icon-only buttons.
+- A tooltip on a button that opens a `uni-dialog`. The rule that keeps it
+  hidden when focus returns was checked with a popover only.
 - `disabled` coming from a field. It is tested as an input, not through
   `[formField]`.
 - RTL in a real right-to-left page.
