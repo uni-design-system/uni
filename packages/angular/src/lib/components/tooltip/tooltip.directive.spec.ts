@@ -77,6 +77,35 @@ describe('UniTooltipDirective', () => {
       expect(tips()).toEqual([]);
     });
 
+    it('is left untouched while the tooltip has never been enabled', async () => {
+      const quiet = TestBed.createComponent(Host);
+      quiet.componentInstance.disabled.set(true);
+      document.body.appendChild(quiet.nativeElement);
+      quiet.detectChanges();
+      await quiet.whenStable();
+      const button = (quiet.nativeElement as HTMLElement).querySelector<HTMLElement>('#save')!;
+      expect(button.style.getPropertyValue('anchor-name')).toBe('');
+      expect(button.hasAttribute('aria-describedby')).toBe(false);
+
+      // Hovering does nothing, because nothing is listening.
+      button.dispatchEvent(new MouseEvent('mouseenter'));
+      await quiet.whenStable();
+      expect(tipWith('Save draft')).toBeUndefined();
+
+      // Enabling it attaches everything.
+      quiet.componentInstance.disabled.set(false);
+      quiet.detectChanges();
+      await quiet.whenStable();
+      expect(button.style.getPropertyValue('anchor-name')).not.toBe('');
+      button.dispatchEvent(new MouseEvent('mouseenter'));
+      quiet.detectChanges();
+      await quiet.whenStable();
+      expect(tipWith('Save draft')?.getAttribute('fade')).toBe('in');
+
+      quiet.destroy();
+      quiet.nativeElement.remove();
+    });
+
     it('is anchored without displacing an anchor name another panel put there', () => {
       setAnchorName(el('save'), '--dropdown');
       const names = el('save').style.getPropertyValue('anchor-name').split(', ');
@@ -190,6 +219,44 @@ describe('UniTooltipDirective', () => {
   });
 
   describe('clicks', () => {
+    it('shows on keyboard focus, but not when a closing popover hands focus back', async () => {
+      const closing = (role?: string) => {
+        const overlay = document.createElement('div');
+        if (role) overlay.setAttribute('role', role);
+        document.body.appendChild(overlay);
+        overlay.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'closed' }));
+        overlay.remove();
+      };
+      const clock = vi.spyOn(performance, 'now');
+      // jsdom never matches :focus-visible; every focus here is a keyboard one.
+      const matches = el('save').matches.bind(el('save'));
+      vi.spyOn(el('save'), 'matches').mockImplementation(
+        (selector: string) => selector === ':focus-visible' || matches(selector)
+      );
+      const focusSave = async () => {
+        el('save').blur();
+        el('save').focus();
+        await flush();
+        return tipWith('Save draft')?.getAttribute('fade');
+      };
+
+      clock.mockReturnValue(1000);
+      expect(await focusSave()).toBe('in');
+
+      // A popover closes and focus comes straight back: stay hidden.
+      closing();
+      expect(await focusSave()).not.toBe('in');
+
+      // Tabbing back to it later is an arrival again.
+      clock.mockReturnValue(2000);
+      expect(await focusSave()).toBe('in');
+
+      // Another tooltip's bubble closing is not an overlay the user was in.
+      closing('tooltip');
+      expect(await focusSave()).toBe('in');
+      clock.mockRestore();
+    });
+
     it('treats a click on a control as activating it, staying hidden until the pointer leaves', async () => {
       await hover(el('save'));
       const tip = tipWith('Save draft')!;

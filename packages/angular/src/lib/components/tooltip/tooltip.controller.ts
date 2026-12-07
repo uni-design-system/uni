@@ -257,6 +257,9 @@ export function useTooltip(config: TooltipConfig): TooltipHandle {
       (event) => {
         // Only keyboard-driven focus shows the tooltip immediately; mouse
         // interaction keeps the hover-delay behavior.
+        // Focus handed back by a closing popover or dialog is not the user
+        // arriving at the control: they were just here, and opened it.
+        if (overlayJustClosed()) return;
         if ((event.target as HTMLElement).matches(':focus-visible')) show();
       },
     ],
@@ -292,12 +295,25 @@ export function useTooltip(config: TooltipConfig): TooltipHandle {
       },
     ],
   ];
-  for (const [type, listener] of listeners) host.addEventListener(type, listener);
-  setAnchorName(host, anchorName);
+  // Nothing touches the host until the tooltip is first enabled. A tooltip
+  // that is off costs its host no listeners and no inline style, which is
+  // what lets a control carry one "just in case" on every item of a long
+  // list: only the truncated chips, say, ever pay for it. Once attached it
+  // stays attached; `disabled` is checked where it matters, on show.
+  let attached = false;
+  effect(() => {
+    if (attached || config.disabled()) return;
+    attached = true;
+    for (const [type, listener] of listeners) host.addEventListener(type, listener);
+    setAnchorName(host, anchorName);
+    watchOverlayCloses(host.ownerDocument);
+  });
 
   inject(DestroyRef).onDestroy(() => {
-    for (const [type, listener] of listeners) host.removeEventListener(type, listener);
-    clearAnchorName(host, anchorName);
+    if (attached) {
+      for (const [type, listener] of listeners) host.removeEventListener(type, listener);
+      clearAnchorName(host, anchorName);
+    }
     bubble()?.tip.remove();
   });
 
@@ -308,4 +324,33 @@ export function useTooltip(config: TooltipConfig): TooltipHandle {
     hide,
     toggle: () => (state() === 'open' ? hide() : show()),
   };
+}
+
+/** How long after an overlay closes a focus move still counts as its doing. */
+const FOCUS_RETURN_WINDOW = 100;
+const watched = new WeakSet<Document>();
+let lastOverlayClose = -Infinity;
+
+/**
+ * One listener per document, shared by every tooltip, noting when a popover
+ * or dialog closes. `beforetoggle` does not bubble, hence the capture; it
+ * fires before the browser, or the component, hands focus back to the
+ * trigger. A tooltip's own bubble closing is not an overlay the user was in.
+ */
+function watchOverlayCloses(doc: Document): void {
+  if (watched.has(doc)) return;
+  watched.add(doc);
+  doc.addEventListener(
+    'beforetoggle',
+    (event) => {
+      if ((event as ToggleEvent).newState !== 'closed') return;
+      if ((event.target as Element | null)?.getAttribute?.('role') === 'tooltip') return;
+      lastOverlayClose = performance.now();
+    },
+    { capture: true, passive: true }
+  );
+}
+
+function overlayJustClosed(): boolean {
+  return performance.now() - lastOverlayClose < FOCUS_RETURN_WINDOW;
 }

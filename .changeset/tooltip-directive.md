@@ -16,6 +16,9 @@ itself, `<button uni-tooltip="Saves without publishing">`.
   `tooltipInline`.
 - The bubble can be hovered without closing, including across the gap between
   it and the element.
+- A tooltip on a popover or dialog trigger stays hidden when that overlay
+  closes and hands focus back, and one that is never enabled adds nothing to
+  its element.
 
 `<uni-tooltip>` is deprecated and will be removed in the next major version.
 It keeps working on the same code. Two things change for it now: the bubble is

@@ -141,6 +141,9 @@ what consumers must supply themselves.
 - If the element has nothing focusable in it, it becomes keyboard-reachable
   (`tabindex="0"`), and a tap toggles the bubble. A click on a control hides
   the bubble until the pointer leaves.
+- Focus handed back to the element by a popover or dialog that has just
+  closed does not show the bubble: the user opened it from there and already
+  knows the control. Hovering, or leaving and returning, shows it again.
 - `tooltipDisabled` shows nothing and removes the description or name it
   added, so a control is never described by a bubble that cannot appear.
 - Never put essential controls or essential information inside a tooltip.
