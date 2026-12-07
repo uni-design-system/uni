@@ -1,5 +1,79 @@
 # @uni-design-system/uni-angular
 
+## 11.15.0
+
+### Minor Changes
+
+- [`c9f450f`](https://github.com/uni-design-system/uni/commit/c9f450f895d9a71d21f8ebd5352570122337b382) Thanks [@gaenglish](https://github.com/gaenglish)! - New `uni-segmented-control`: a radio group drawn as one pill, for a short set
+  of exclusive choices shown side by side.
+  - Takes `options` as `Option<T>` (plus an optional `symbolName`, and
+    `labelHidden` for a symbol-only option) and holds one `value` of `T | null`.
+    It implements `FormValueControl<T | null>`, so it binds with `[formField]` or
+    `[(value)]`.
+  - A `role="radiogroup"` named by its required `label` (`labelHidden` keeps the
+    name without drawing it), with one tab stop. Arrow keys move the choice and
+    the focus together and wrap, Home and End go to the ends, disabled options
+    are skipped, and Left / Right follow `dir="rtl"`.
+  - One thumb slides to the chosen option on the `control` motion token and the
+    label color turns with it. It is placed without animation on first render, on
+    resize, when the options change, and under reduced motion.
+  - `fullWidth` fills the container with equal-width options. Labels never wrap:
+    when the track cannot fit they truncate and show their full text in a
+    tooltip, on hover and on keyboard focus.
+  - Sizes `sm`, `md` and `lg` (22, 26 and 32px): the text button's heights at
+    `sm` and `md`, the input's at `lg`.
+  - New `segmentedControl` theme entry in uni-core: `trackColor`, `border`,
+    `borderRadius`, `thumbColor`, `thumbShadow`, `textColor`, `activeTextColor`,
+    `typeface`, `inset`, `padding`, `gap`, `motion`, `hoverMotion`,
+    `labelTextRole`, `labelTextColor` and `labelGap`.
+
+  `uni-tooltip`: new `disabled` input. While set, nothing shows and the wrapped
+  control is no longer described by the bubble, so a tooltip that applies only
+  some of the time can stay wrapped around its control.
+
+- [`44d4e9c`](https://github.com/uni-design-system/uni/commit/44d4e9ce0fe533556b880e93eab9c16773240388) Thanks [@gaenglish](https://github.com/gaenglish)! - New `[uni-tooltip]` directive: the tooltip as an attribute on the element
+  itself, `<button uni-tooltip="Saves without publishing">`.
+  - The element stays where it is in the layout and the DOM, so a tooltip can go
+    on a flex or grid child, a button in a `uni-button-group`, or anywhere a
+    wrapper element is not allowed.
+  - The bubble is built on first show, not kept in the DOM per tooltip, and is
+    placed inside an enclosing dialog or popover so it works in a modal dialog.
+  - New `tooltipRole`: `description` (default), `label` for a control with no
+    other name, or `none` when the control already says the same words.
+  - Other inputs: `tooltipPlacement`, `tooltipDelay`, `tooltipDisabled`,
+    `tooltipInline`.
+  - The bubble can be hovered without closing, including across the gap between
+    it and the element.
+  - A tooltip on a popover or dialog trigger stays hidden when that overlay
+    closes and hands focus back, and one that is never enabled adds nothing to
+    its element.
+
+  `<uni-tooltip>` is deprecated and will be removed in the next major version.
+  It keeps working on the same code. Two things change for it now: the bubble is
+  no longer a child of the wrapper (it is created on first show, in the top
+  layer's nearest container), and `aria-describedby` points at a hidden
+  description element instead of at the bubble.
+
+  `uni-segmented-control` uses the directive for truncated and symbol-only
+  options, so each option is again a direct child of the group.
+
+  cdk: `setAnchorName` now adds to an element's `anchor-name` list instead of
+  replacing it, and `clearAnchorName` takes the name to remove, so two panels
+  can anchor to one element. New `addDescription(element, text)` describes an
+  element through `aria-describedby` with text that is not on screen.
+
+### Patch Changes
+
+- [`9eec0df`](https://github.com/uni-design-system/uni/commit/9eec0df95b1d0fea871f688b3a592a74e116c35e) Thanks [@gaenglish](https://github.com/gaenglish)! - - `uni-tag`: an interactive chip with a `maxWidth` now shows its full label in
+  a tooltip, on hover and on keyboard focus, in place of a native `title`. A
+  static chip keeps the `title`, since it has no tab stop to show a tooltip
+  from.
+  - `MotionName` now includes `snap`, which has been a base motion token since
+    the slider used it.
+  - Docs: `ACCESSIBILITY.md` gains entries for Tabs and TagGroup, and the README
+    and accessibility notes use `[formField]`, the Signal Forms directive's
+    current name, where they still said `[field]`.
+
 ## 11.14.0
 
 ### Minor Changes

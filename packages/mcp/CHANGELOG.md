@@ -1,5 +1,7 @@
 # @uni-design-system/uni-mcp
 
+## 11.15.0
+
 ## 11.14.0
 
 ### Patch Changes
